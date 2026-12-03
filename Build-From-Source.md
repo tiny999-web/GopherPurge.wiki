@@ -1,61 +1,39 @@
----
-title: 从源码构建
-order: 6
----
+# 源码构建
 
-# 从源码构建
 
-已发布版本可直接 [下载 v1.0.0](https://github.com/tiny999-web/GopherPurge/releases/tag/v1.0.0)。本页面向想自己编译、改动的用户。
 
-## 环境要求
+### 8.1 环境要求
 
-| 项 | 要求 |
-| --- | --- |
-| 操作系统 | Windows 10 / Windows 11（构建产物仅 Windows 可执行） |
-| Go | **1.24+** |
-| Node | **18+** |
-| Wails CLI | **v2.7+** |
-| 浏览器引擎 | Microsoft Edge WebView2 Runtime（Windows 10/11 系统内置） |
+| 依赖 | 要求 |
+|---|---|
+| 操作系统 | Windows 10 / 11（需系统内置 Microsoft Edge WebView2 Runtime） |
+| Go | `1.20+` |
+| Wails CLI | `v2.7+` |
+| 依赖 | `golang.org/x/sys`（Windows 系统调用） |
 
-## 安装 Wails CLI
+安装 Wails CLI：
 
 ```bash
-go install github.com/wailsapp/wails/v2/cmd/wails@v2.7.0
+go install github.com/wailsapp/wails/v2/cmd/wails/v2/cmd/wails@latest
 ```
 
-## 克隆仓库
-
-```bash
-git clone https://github.com/tiny999-web/GopherPurge.git
-cd GopherPurge
-```
-
-## 跑单元测试
+### 8.2 运行测试
 
 ```bash
 go test -v ./...
 ```
 
-覆盖 `internal/memory` 包的数据结构、模式归一化、进程树排除逻辑。
-
-## 编译单文件 .exe
-
-```bash
-npm install
-npm run build
-```
-
-或直接一步：
+### 8.3 编译单文件 `.exe`
 
 ```bash
 wails build -clean -ldflags "-s -w"
 ```
 
-产物位于 **`build/bin/GopherPurge.exe`**——单文件绿色免安装，不依赖外部 DLL，双击即运行（UAC 已内嵌）。
+- 产物：`build/bin/GopherPurge.exe`
+- `-s -w` 去掉符号表与 DWARF 调试信息，减小体积。
+- 单文件、绿色免安装、不依赖外部 DLL，双击运行即弹 UAC。
 
-`-ldflags "-s -w"` 去掉符号表与调试信息，体积更小。
-
-## 目录结构
+### 8.4 目录结构
 
 ```text
 GopherPurge/
@@ -65,27 +43,24 @@ GopherPurge/
 │   ├── types.go                      # 数据结构、模式归一化与进程树排除逻辑
 │   ├── memory_windows.go             # Windows 底层内存查询与工作集/缓存释放实现
 │   └── memory_test.go                # 单元测试
-├── frontend/dist/                    # 原生 HTML / CSS / Vanilla JS 暗黑界面（零构建依赖）
+├── frontend/dist/                    # 原生暗黑界面（零构建依赖）
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
 ├── build/
 │   ├── appicon.png                   # 应用图标源文件
 │   └── windows/
-│       ├── wails.exe.manifest       # UAC requireAdministrator 与 DPI 清单
+│       ├── wails.exe.manifest        # UAC requireAdministrator 与 DPI 清单
 │       └── info.json                 # Windows 可执行文件版本元数据
-└── wails.json                        # Wails v2 打包配置
+├── wails.json                        # Wails v2 打包配置
+├── go.mod / go.sum
+└── .gitignore
 ```
 
-## 关键点
+### 8.5 获取发布产物
 
-- **UAC 与 DPI 清单在 `build/windows/wails.exe.manifest`**——想改权限要求，改这里。
-- **Windows 底层 API 调用**都在 `internal/memory/memory_windows.go`（`GlobalMemoryStatusEx` / `K32EmptyWorkingSet` / `MemoryPurgeStandbyList` / `SetSystemFileCacheSize`）。
-- **前端零构建依赖**（原生 HTML/CSS/Vanilla JS），改 `frontend/dist/` 下的文件即可。
-- `wails.json` 里 `productVersion` 决定发版号——发 v1.0.x 请确认这里已对齐 tag。
+v1.0.0 已发布的 Windows 构建可从 GitHub Release 下载：
+`https://github.com/tiny999-web/GopherPurge/releases/tag/v1.0.0`
 
-## 交叉编译注意
+---
 
-官方发布产物 `GopherPurge-v1.0.0-windows-amd64.exe` 是在 **Windows 真机**上编译的。**在 Linux 沙箱 / macOS 上交叉编译出的 .exe 未在真机验证**，不要直接当发布产物分发——这是团队的一致红线。
-
-自己用请在本机 Windows 上 `wails build`。

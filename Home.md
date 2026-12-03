@@ -1,53 +1,36 @@
----
-title: GopherPurge Wiki
-order: 1
----
-
 # GopherPurge Wiki
 
-欢迎使用 GopherPurge 官方文档。
-
-GopherPurge 是一款**极简、绿色免安装**的 Windows 内存净化工具，基于 Go + Wails v2 与原生暗黑 Web UI 构建，面向大内存主机（如 32 GB）缓解工作集与 Standby 缓存长期偏高的问题。
-
-版本：**v1.0.0**（已发布）
+> 版本 v1.0.0 ｜ 适用 Windows 10 / 11 ｜ 文档日期 2026-12-03
+> 所有技术描述均基于 `tiny999-web/GopherPurge` 真实源码整理，不描述未经代码证实的行为。
 
 ## 这是什么
 
-一个窗口，三件事：
+GopherPurge 是一款极简、绿色免安装的 Windows 内存净化工具，基于 **Go + Wails v2** 与原生暗黑 Web UI，面向大内存主机缓解工作集与 Standby 缓存长期居高不下的问题。
 
-1. **看**——每秒刷新物理已用 / 可用 / 系统缓存（Standby / Cache）与占用率。
-2. **清**——两种手动模式释放内存，一次给你完整明细。
-3. **省**——单文件绿色免安装，双击即运行，无磁盘配置残留。
+- 每秒刷新物理已用 / 可用 / 系统缓存 / 占用率
+- 双模式手动释放（默认深度净化）
+- 释放明细反馈
+- 原生暗黑极简小窗 388×624，置顶 + 3 秒冷却
+- 内嵌 UAC + 高 DPI，双击即具备完整清理权限
 
-## 目录
+## 这不是什么（重要，不虚标）
 
-| 页面 | 内容 |
-| --- | --- |
-| [快速开始](Getting-Started) | 下载、运行、第一次清理 |
-| [功能详解](Features) | 双模式到底清了什么，逐条说明 |
-| [常见问题](FAQ) | 数字为什么没降？会伤系统吗？要管理员吗？ |
-| [故障排除](Troubleshooting) | UAC 被拦、窗口不显示、清理无反应 |
-| [从源码构建](Build-From-Source) | 自己编译 .exe |
+- **不是"一键提速 X%"工具**：轻度修剪后任务管理器数字可能不明显下降（详见 FAQ Q1）
+- **不是自动化工具**：仅手动触发 + 3 秒冷却，刻意不提供高频自动清理
+- **不是"越清越好"**：请勿在游戏 / 录制 / 渲染期间点击释放
 
-## 30 秒速览
+## 快速入口
 
-```
-下载 GopherPurge-v1.0.0-windows-amd64.exe
-   → 双击运行（会弹 UAC，点是）
-   → 看实时内存数字
-   → 点「深度净化」释放
-   → 读释放明细
-```
+- [Getting Started](Getting-Started)
+- [技术原理与内存监控](Architecture)
+- [FAQ](FAQ)
+- [Troubleshooting](Troubleshooting)
+- [Build From Source](Build-From-Source)
 
-就这么简单。详细操作见[快速开始](Getting-Started)。
+> 完整技术文档（含附录 A–F）见仓库 [docs/WIKI.md](https://github.com/tiny999-web/GopherPurge/blob/main/docs/WIKI.md)
 
-## 它不是什么（请照实了解）
+## 下载
 
-- **不是内存优化神器**。Windows 会把"空闲"内存用起来，这是正常行为，不是故障。GopherPurge 帮你把**已被占用的工作集与缓存**回收，不是为了把任务管理器数字刷低。
-- **不提供自动清理**。工具刻意只做手动按需触发，且有 3 秒冷却——避免频繁触发页面文件交换导致卡顿。
-- **不保证任务管理器数字明显下降**。轻度修剪后，Windows 会把部分页转入 Standby 缓存，"使用中"数值可能变化不明显。详见[常见问题](FAQ)。
+v1.0.0 Windows x64：[GopherPurge-v1.0.0-windows-amd64.exe](https://github.com/tiny999-web/GopherPurge/releases/download/v1.0.0/GopherPurge-v1.0.0-windows-amd64.exe)（约 8.6 MB）
 
-## 相关
-
-- [Release v1.0.0（含下载）](https://github.com/tiny999-web/GopherPurge/releases/tag/v1.0.0)
-- [GitHub 仓库与源代码](https://github.com/tiny999-web/GopherPurge)
+> UAC 已内嵌，双击即可运行。

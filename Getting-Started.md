@@ -1,66 +1,93 @@
----
-title: 快速开始
-order: 2
----
+# 快速上手
 
-# 快速开始
-
-## 1. 下载
-
-从 [Release v1.0.0](https://github.com/tiny999-web/GopherPurge/releases/tag/v1.0.0) 下载附件：
-
-- **`GopherPurge-v1.0.0-windows-amd64.exe`**（约 8.6 MB，Windows x64）
-
-绿色免安装，不需要装任何依赖、不需要外部 DLL，不需要 WebView2 单独安装（Windows 10/11 系统内置 Microsoft Edge WebView2 Runtime）。
-
-## 2. 系统要求
+## 系统要求
 
 | 项 | 要求 |
-| --- | --- |
-| 系统 | Windows 10 / Windows 11（64 位） |
-| 权限 | 需要管理员权限（UAC） |
-| 前置依赖 | 无 |
-| 安装 | 不需要安装 |
+|---|---|
+| 操作系统 | Windows 10 / 11 x64 |
+| WebView2 | 系统内置（Win10 1803+ 自带） |
+| 内存 | 4GB+（演示效果更明显于 16GB+） |
+| 磁盘 | 无需安装，绿色单文件 |
 
-## 3. 运行
+## 运行
 
-双击 `.exe`。首次运行会弹出 **UAC 管理员授权**提示（这是正常的——清理工作集与系统文件缓存需要提权，提权清单已在编译时内嵌进可执行文件）。点是。
+双击 `GopherPurge-v1.0.0-windows-amd64.exe`。
 
-> 如果 Windows SmartScreen 提示"未识别的应用"，点「更多信息」→「仍要运行」。这是官方发布、但未经微软签名分发的正常现象。
+- 首次运行：UAC 弹框（编译时已嵌入 `requireAdministrator`），点"是"
+- 主窗口出现：388×624 暗黑面板，每秒自动刷新内存数据
 
-## 4. 界面长什么样
+## 首次释放
 
-一个 `388×624` 固定大小的无边框暗黑小窗：
+1. 观察当前内存状态（已用 / 可用 / 缓存 / 占用率）
+2. 选择模式：**深度净化**（默认）或 **轻度修剪**
+3. 点击释放按钮
+4. 等待约 120ms（后端有沉降窗口），观察释放明细反馈
 
-- **顶部**：实时内存面板——物理已用、可用、系统缓存（Standby / Cache）、占用率百分比。每秒自动刷新。
-- **中部**：释放按钮。
-- **底部**：释放明细。
+> 3 秒冷却期间按钮禁用，避免高频触发。
 
-窗口支持：
+---
 
-- **标题栏 Pin**：置顶显示，方便边看边干别的。
-- **3 秒防连点冷却条**：点完一次释放，3 秒内不能再次点，防止误操作和频繁触发。
+## 8. 构建与运行
 
-## 5. 第一次清理
+### 8.1 环境要求
 
-1. 看一眼顶部的实时数字，记下当前"物理已用"。
-2. 点「**深度净化**」（默认模式，推荐）。
-3. 等 1–3 秒，冷却条走完。
-4. 读底部明细：物理释放量、工作集累计修剪量、缓存释放量、已处理 / 跳过的受保护进程数、耗时。
+| 依赖 | 要求 |
+|---|---|
+| 操作系统 | Windows 10 / 11（需系统内置 Microsoft Edge WebView2 Runtime） |
+| Go | `1.20+` |
+| Wails CLI | `v2.7+` |
+| 依赖 | `golang.org/x/sys`（Windows 系统调用） |
 
-如果这是你要的效果，以后就这么用。
+安装 Wails CLI：
 
-## 6. 日常怎么用
+```bash
+go install github.com/wailsapp/wails/v2/cmd/wails/v2/cmd/wails@latest
+```
 
-**推荐用法**：
+### 8.2 运行测试
 
-- 后台常驻，需要时手动点一次深度净化。
-- 开完一批大型应用、或明显感觉到内存吃紧时再清。
+```bash
+go test -v ./...
+```
 
-**不要这么做**：
+### 8.3 编译单文件 `.exe`
 
-- ❌ 在大型游戏运行中点释放——会短暂冻结后台程序。
-- ❌ 在音视频实时录制 / 渲染期间点释放——可能中断 I/O。
-- ❌ 连续快速点——工具本身有 3 秒冷却，别硬绕。
+```bash
+wails build -clean -ldflags "-s -w"
+```
 
-详细的行为解释见 [功能详解](Features)；疑问看 [常见问题](FAQ)。
+- 产物：`build/bin/GopherPurge.exe`
+- `-s -w` 去掉符号表与 DWARF 调试信息，减小体积。
+- 单文件、绿色免安装、不依赖外部 DLL，双击运行即弹 UAC。
+
+### 8.4 目录结构
+
+```text
+GopherPurge/
+├── main.go                           # Wails v2 应用入口与窗口配置
+├── app.go                            # 后端绑定方法与 1s 内存事件推送
+├── internal/memory/
+│   ├── types.go                      # 数据结构、模式归一化与进程树排除逻辑
+│   ├── memory_windows.go             # Windows 底层内存查询与工作集/缓存释放实现
+│   └── memory_test.go                # 单元测试
+├── frontend/dist/                    # 原生暗黑界面（零构建依赖）
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+├── build/
+│   ├── appicon.png                   # 应用图标源文件
+│   └── windows/
+│       ├── wails.exe.manifest        # UAC requireAdministrator 与 DPI 清单
+│       └── info.json                 # Windows 可执行文件版本元数据
+├── wails.json                        # Wails v2 打包配置
+├── go.mod / go.sum
+└── .gitignore
+```
+
+### 8.5 获取发布产物
+
+v1.0.0 已发布的 Windows 构建可从 GitHub Release 下载：
+`https://github.com/tiny999-web/GopherPurge/releases/tag/v1.0.0`
+
+---
+
