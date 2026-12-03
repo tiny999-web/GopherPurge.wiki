@@ -1,3 +1,8 @@
+---
+title: Getting Started
+order: 2
+---
+
 # 快速上手
 
 ## 系统要求

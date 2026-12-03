@@ -1,3 +1,8 @@
+---
+title: Architecture
+order: 3
+---
+
 ## 2. 系统架构
 
 GopherPurge 采用 Wails v2 标准的**前后端分离 + 绑定**结构：

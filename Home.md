@@ -1,3 +1,8 @@
+---
+title: Home
+order: 1
+---
+
 # GopherPurge Wiki
 
 > 版本 v1.0.0 ｜ 适用 Windows 10 / 11 ｜ 文档日期 2026-12-03

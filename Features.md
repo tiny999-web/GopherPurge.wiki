@@ -1,6 +1,6 @@
 ---
-title: 功能详解
-order: 3
+title: Features
+order: 4
 ---
 
 # 功能详解

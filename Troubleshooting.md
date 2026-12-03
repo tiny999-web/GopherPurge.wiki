@@ -1,3 +1,8 @@
+---
+title: Troubleshooting
+order: 6
+---
+
 # 故障排查
 
 | 现象 | 原因 | 解决 |
